@@ -1,0 +1,9 @@
+# No secrets here, so this file is safe to commit.
+# Run dbt from the transform/ folder with:  uv run dbt build --profiles-dir .
+job_market:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
