@@ -4,3 +4,4 @@ SEARCH_TERMS = ["data analyst", "data scientist", "data engineer"]
 RESULTS_PER_PAGE = 100
 RAW_DIR = Path("data") / "raw" / "reed"
 MAX_PAGES_PER_TERM = 3
+DATABASE_PATH = Path("data") / "warehouse.duckdb"
