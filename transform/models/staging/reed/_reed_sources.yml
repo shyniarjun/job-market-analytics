@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: reed
+    schema: raw
+    tables:
+      - name: reed_jobs
+        description: One row per job per API response, loaded by load.py.
