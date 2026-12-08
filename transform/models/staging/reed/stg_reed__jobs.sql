@@ -15,8 +15,8 @@ cleaned as (
         trim(payload ->> '$.employerName')                  as employer_name,
         trim(payload ->> '$.locationName')                  as location,
 
-        try_cast(payload ->> '$.minimumSalary' as double)   as salary_min,
-        try_cast(payload ->> '$.maximumSalary' as double)   as salary_max,
+        nullif(try_cast(payload ->> '$.minimumSalary' as double) , 0) as salary_min,
+        nullif(try_cast(payload ->> '$.maximumSalary' as double) , 0) as salary_max,
         payload ->> '$.currency'                            as currency,
 
         strptime(payload ->> '$.date', '%d/%m/%Y')::date           as posted_date,
