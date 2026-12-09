@@ -28,6 +28,32 @@ cleaned as (
 
     from source
 
+),
+
+with_salary_period as (
+
+    select
+        *,
+        case
+            when salary_min is null then 'not_stated'
+            when salary_min < 100   then 'hourly'
+            when salary_min < 1500  then 'daily'
+            else 'annual'
+        end as salary_period
+    from cleaned
+
 )
 
-select * from cleaned
+select
+    *,
+    case salary_period
+        when 'hourly' then salary_min * 1950
+        when 'daily'  then salary_min * 220
+        when 'annual' then salary_min
+    end as salary_annual_min,
+    case salary_period
+        when 'hourly' then salary_max * 1950
+        when 'daily'  then salary_max * 220
+        when 'annual' then salary_max
+    end as salary_annual_max
+from with_salary_period
