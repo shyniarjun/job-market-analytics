@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_reed__jobs
+    description: One row per job, duplicates removed.
+    columns:
+      - name: job_id
+        description: Reed's unique job ID.
+        data_tests:
+          - unique
+          - not_null
