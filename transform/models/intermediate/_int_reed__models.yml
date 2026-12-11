@@ -9,3 +9,11 @@ models:
         data_tests:
           - unique
           - not_null
+
+      - name: salary_period
+        description: How the salary was given — hourly, daily, annual or not_stated.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['hourly', 'daily', 'annual', 'not_stated']
