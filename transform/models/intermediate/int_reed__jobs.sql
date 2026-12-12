@@ -22,6 +22,26 @@ with_role as (
         end as role
     from deduped
 
-)
+),
 
-select * from with_role
+with_seniority as (
+
+    select
+        *,
+        case
+            when regexp_matches(job_title, 'trainee|graduate|apprentice|intern', 'i') then 'Trainee'
+            when regexp_matches(job_title, 'junior|assistant|entry', 'i')             then 'Junior'
+            when regexp_matches(job_title, '\b(senior|sr)\b', 'i')                     then 'Senior'
+            when regexp_matches(job_title, 'lead|principal|head|chief|manager', 'i')   then 'Lead'
+            else 'Mid'
+            end as seniority,
+
+        regexp_matches(
+            description_snippet,
+            'traineeship|no experience needed|full training provided|guaranteed job|self-funded|fees apply|no prior experience|career program',
+            'i'
+        ) as is_training_scheme
+
+    from with_role
+)
+select * from with_seniority
