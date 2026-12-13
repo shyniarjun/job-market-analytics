@@ -17,3 +17,19 @@ models:
           - accepted_values:
               arguments:
                 values: ['hourly', 'daily', 'annual', 'not_stated']
+
+      - name: role
+        description: Job family from the title.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Data Analyst', 'Data Engineer', 'Data Scientist', 'AI Engineer', 'Other']
+
+      - name: seniority
+        description: Level from the title. Senior is checked before Lead.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Trainee', 'Junior', 'Mid', 'Senior', 'Lead']

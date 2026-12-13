@@ -35,4 +35,3 @@
 - Removed duplicates using row_number() + qualify → 900 rows became 660
 - Wrote first dbt tests in a .yml file: unique and not_null on job_id → both PASS
 - Learned: ref (my models) vs source (raw tables), intermediate layer, generic (.yml) vs singular (.sql) tests, git colours (green U = new, yellow M = modified)
-- Question I still have: (add your own)

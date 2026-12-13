@@ -43,5 +43,20 @@ with_seniority as (
         ) as is_training_scheme
 
     from with_role
+),
+
+with_agency as (
+
+    select
+        j.*,
+        (
+            a.employer_name is not null
+            or regexp_matches(j.employer_name, 'recruit|resourcing|talent|staffing|appointments', 'i')
+        ) as is_agency
+    from with_seniority as j
+    left join {{ ref('known_agencies') }} as a
+        on j.employer_name = a.employer_name
+
 )
-select * from with_seniority
+
+select * from with_agency
