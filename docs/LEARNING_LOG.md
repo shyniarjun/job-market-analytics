@@ -1,37 +1,90 @@
+# Learning Log
+
+## Day 1 — 06/12/2026
+- Chose the project: live UK job ads → DuckDB → dbt, AI-driven, Azure later
+- Adzuna needed a paid plan, so switched to the free Reed.co.uk API
+- Got a Reed API key and stored it safely in `.env` (never committed)
+- Learned `.env` vs `.env.example`: real key stays local, blank template goes to GitHub
+- Created the GitHub repo and made the first commit and push
+- Wrote `config.py` (settings) and `extract.py` (fetch pages from Reed, save raw JSON)
+- Learned: APIs, endpoints, status codes (200 / 401), `.gitignore`, git add / commit / push, branches, remotes, uv, functions, paging
+
 ## Day 2 — 07/12/2026
 - Ran extract: 900 jobs saved into 9 files (3 search terms × 3 pages × 100 jobs)
-- Files saved in data/raw/reed/date=2026-12-07/ (one folder per day = partitioning)
-- Wrote load.py: loads JSON into DuckDB table raw.reed_jobs
+- Files saved in `data/raw/reed/date=2026-12-07/` (one folder per day = partitioning)
+- Wrote `load.py`: loads JSON into DuckDB table `raw.reed_jobs`
 - Each row = one job: job_id, search_term, extracted_at, source_file, payload (full JSON)
 - Found duplicates: 900 rows but only 660 unique jobs, because the same job appeared more than once
 - Learned: git add (pick files) vs commit (save snapshot) vs push (upload), data vs metadata, SQL COUNT DISTINCT
-- Mistake I made: ran git status in the wrong folder (old workforce-analytics project); forgot to commit before pushing
+- Mistake: ran git status in the wrong folder (old workforce-analytics project); forgot to commit before pushing
 
 ## Day 3 — 08/12/2026
 - Checked dbt connects to DuckDB with `dbt debug` → All checks passed
-- Declared a dbt source: raw.reed_jobs (in _reed_sources.yml)
-- Wrote first dbt model `stg_reed__jobs.sql`: it pulls fields out of the JSON into clean columns (title, employer, location, salary, dates)
-- Fixed dates from text (DD/MM/YYYY) to real dates using strptime(..., '%d/%m/%Y')
-- Fixed £0 salaries using nullif(..., 0) → now 777 of 900 jobs have a salary
-- Defined business goal: 1. Pay 2. Skills 3. Employers
-- Learned: source, model, CTE, view vs table, Jinja {{ }}, nullif, COUNT(*) vs COUNT(column)
-- Mistake I made: model file was in the wrong folder → it went to the `main` schema instead of `staging`
-- Question I still have: (add your own)
+- Declared a dbt source: `raw.reed_jobs` (in `_reed_sources.yml`)
+- Wrote first dbt model `stg_reed__jobs.sql`: pulls fields out of the JSON into clean columns (title, employer, location, salary, dates)
+- Fixed dates from text (DD/MM/YYYY) to real dates using `strptime(..., '%d/%m/%Y')`
+- Fixed £0 salaries using `nullif(..., 0)` → 777 of 900 jobs have a salary
+- Defined the business goal: 1. Pay  2. Skills  3. Employers
+- Rewrote `PLAN.md` for Reed with phases: Modelling, Quality, AI, Automation, Presentation, Azure
+- Learned: source, model, CTE, view vs table, Jinja `{{ }}`, nullif, COUNT(*) vs COUNT(column)
+- Mistake: model file was in the wrong folder → it went to the `main` schema instead of `staging`
 
 ## Day 4 — 09/12/2026
 - Investigated low salaries with `WHERE salary_min < 1000`
 - Found two hidden types: hourly rates (£25–50) and daily rates (£175–800)
 - Added `salary_period` column using CASE WHEN: not_stated / hourly / daily / annual
 - Converted to yearly: hourly × 1,950 (37.5 hrs × 52 weeks), daily × 220 (working days)
-- Insight: contract roles ≈ £102k/yr vs permanent ≈ £39k/yr (but contractors get no holiday/pension)
+- Insight: contract roles ≈ £102k/yr vs permanent ≈ £39k/yr (contractors get no holiday/pension)
 - Learned: CASE WHEN (first match wins, narrowest first), `is null` not `= null`, GROUP BY, chaining CTEs
-- Problem I hit: Windows blocked dbt.exe → fixed by running dbt through Python: uv run python -c "from dbt.cli.main import cli; cli()"
-- Question I still have: (add your own)
+- Problem: Windows Smart App Control blocked `dbt.exe` → ran dbt through Python instead
 
 ## Day 5 — 11/12/2026
 - Looked at duplicates: same job_id appeared on page 2 and page 3 of the same search
 - Cause: results shifted between page calls (new jobs posted while paging); also 127 jobs found by two different searches
 - Created new layer `intermediate` with `int_reed__jobs.sql`
-- Removed duplicates using row_number() + qualify → 900 rows became 660
+- Removed duplicates using `row_number()` + `qualify` → 900 rows became 660
 - Wrote first dbt tests in a .yml file: unique and not_null on job_id → both PASS
 - Learned: ref (my models) vs source (raw tables), intermediate layer, generic (.yml) vs singular (.sql) tests, git colours (green U = new, yellow M = modified)
+
+## Day 6 — 11/12/2026
+- Added `accepted_values` test on salary_period → only hourly / daily / annual / not_stated allowed
+- Added `role` column using CASE WHEN + `ilike`: Data Analyst / Data Engineer / Data Scientist / Other
+- "Other" was 332 jobs (half the data) → looked inside → mostly AI roles
+- Decision: made **AI Engineer** its own role → "Other" dropped to 87
+- Used regex word boundary `\b(ai|ml)\b` so "ai" doesn't match "trainee" or "maintenance"
+- Required a technical word (engineer, developer...) so "AI Response Rater" stays Other
+- Built a query tool: `scripts/query.py` runs any .sql file; `scripts/scratch.sql` is the notepad
+- Learned: cleaning happens in rounds; technical cleaning (staging) vs business rules (intermediate)
+- Mistakes: `cd ..` one folder too far; left `___` blanks in a query; PowerShell broke quotes in one-line Python
+
+## Day 7 — 12/12/2026
+- Added `seniority` column: Trainee / Junior / Senior / Lead / else Mid (chose Senior before Lead)
+- Found 299 trainee ads → 297 came from 2 employers (ITOL Recruit, IT Career Switch)
+- Read the ads: "no experience needed", "self-funded", "fees apply", "career programme" → paid training courses, not jobs
+- Added `is_training_scheme` flag from phrases in the ads; first version missed 141, added more phrases → all flagged
+- Flagging by evidence in the ad (not employer name) is fairer and catches new providers
+- Built first mart `pay_by_role` (a table): median / average / lowest / highest pay per role and seniority
+- Mid-level medians: Data Scientist £82.5k, AI Engineer £75k, Data Engineer £61k, Data Analyst £44k
+- Learned: median vs average, grain, coalesce, view vs table, dbt tests before building on top
+- Mistakes: forgot to save (● on tab); forgot to rebuild after editing; deleted the final `select`; appended to scratch.sql instead of replacing
+
+## Day 8 — 13/12/2026
+- Added tests on `role` and `seniority` → 8 tests passing
+- Found the biggest "employer" was an agency (Harnham, 56 ads)
+- Created a dbt seed `known_agencies.csv` (a hand-kept list loaded as a table)
+- Added `is_agency` flag: in the seed list OR name contains recruit / resourcing / talent / staffing / appointments
+- Learned `left join`: keeps every job, matches agency names where they exist
+- Result: 62% of real job ads from direct employers, 38% from agencies (a minimum)
+- Built second mart `top_employers`: ads, roles hiring for, median salary per employer
+- Kept improving the seed: added Forward Role, SR2, Profile 29, Vermelo RPO, Michael Page Technology
+- Built `scripts/run_dbt.py` so dbt runs from the project root → no more `cd`
+- Lesson: never name a file the same as a library (`dbt.py` broke `import dbt`)
+
+## Commands cheat sheet (run everything from the project root)
+| Task | Command |
+|---|---|
+| Fetch jobs | `uv run python -m job_market_analytics.extract` |
+| Load to DuckDB | `uv run python -m job_market_analytics.load` |
+| Build + test dbt | `uv run python scripts/run_dbt.py build` |
+| Run a query | `uv run python scripts/query.py scripts/scratch.sql` |
+| Save to GitHub | `git add .` → `git commit -m "..."` → `git push` |
