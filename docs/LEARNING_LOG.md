@@ -96,10 +96,33 @@
 - Seed = small hand-kept CSV that dbt loads as a table (like a lookup table)
 - Plan to own the code: teach back one file per session; make small changes myself; write first from the AI phase
 
+## Day 10 — 15/12/2026 (Phase 4 starts: Skills)
+- Plan for Phase 4: Part A = keyword matching with a skills seed; Part B = AI (LLM) extraction; then compare A vs B
+- LLM options for Part B (decision pending): Claude API (cheap, paid), Gemini (free tier), Ollama (free, runs locally)
+- Created seed `skills.csv` with 22 skills: columns skill, category, pattern (regex)
+- Added my own: Power Pivot, DAX, SSIS
+- Regex reminders: `\b` = word boundary, `?` = optional character, `(a|b)` = either word
+- Avoided a duplicate skill (Data Modelling already existed) → duplicates would double-count
+- Built `int_reed__job_skills.sql`: joins jobs to skills ON a pattern match → one row per job per skill (new grain)
+- `||` joins text together (title + description)
+- First result looked wrong: top skill only in 23 jobs, SQL only in 13 → the description is only a ~450-char snippet, skills get cut off
+- Lesson: a query can be correct but the INPUT data not good enough for the question
+- Found Reed's second endpoint `/api/1.0/jobs/{jobId}` → full description (~2,300 chars, 5× longer)
+- Bonus fields from details: salaryType, yearlyMinimumSalary/Maximum, contractType, fullTime/partTime
+- Full description is HTML (`<p>`, `<strong>`, `&#163;` for £) → needs stripping in dbt staging
+- Wrote `extract_details.py`: reads job IDs from DuckDB, skips jobs already fetched, saves one JSON per job in `data/raw/reed_details/`
+- First run: 924 details fetched (~15 min); second run: 0 needed, finished in 1 second → incremental extraction
+- Incremental = never re-fetch what you already have (saves API calls, time, money)
+- Reused `get_api_key()` from extract.py by importing it (don't write code twice)
+- `data/` is gitignored: big, rebuildable, belongs to Reed, would flood history → commit code, not data
+- New raw folder sits beside the search folder; nothing replaced
+- Next: load details into DuckDB (`raw.reed_job_details`), strip HTML in staging, match skills against full text
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
 | Fetch jobs | `uv run python -m job_market_analytics.extract` |
+| Fetch full job details (incremental) | `uv run python -m job_market_analytics.extract_details` |
 | Load to DuckDB | `uv run python -m job_market_analytics.load` |
 | Build + test dbt | `uv run python scripts/run_dbt.py build` |
 | Run a query | `uv run python scripts/query.py scripts/scratch.sql` |
