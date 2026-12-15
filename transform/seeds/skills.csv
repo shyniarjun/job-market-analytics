@@ -1,0 +1,23 @@
+skill,category,pattern
+SQL,Language,\bsql\b
+Python,Language,\bpython\b
+Excel,BI tool,\bexcel\b
+Power BI,BI tool,\bpower ?bi\b
+Tableau,BI tool,\btableau\b
+Azure,Cloud,\bazure\b
+AWS,Cloud,\baws\b
+GCP,Cloud,\b(gcp|google cloud)\b
+Databricks,Platform,\bdatabricks\b
+Snowflake,Platform,\bsnowflake\b
+dbt,Tool,\bdbt\b
+Spark,Tool,\b(spark|pyspark)\b
+Airflow,Tool,\bairflow\b
+Git,Tool,\bgit(hub)?\b
+Machine Learning,Technique,\b(machine learning|ml)\b
+Statistics,Technique,\bstatistic\b
+ETL,Technique,\b(etl|elt)\b
+Data Modelling,Technique,\bdata modelling\b
+LLM / GenAI,Technique,\b(llm|genai|generative ai)\b
+Power Pivot,BI tool,\bpower ?pivot\b
+DAX,BI tool,\bdax\b
+SSIS,Tool,\bssis\b
