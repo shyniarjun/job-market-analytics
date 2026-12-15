@@ -80,6 +80,22 @@
 - Built `scripts/run_dbt.py` so dbt runs from the project root → no more `cd`
 - Lesson: never name a file the same as a library (`dbt.py` broke `import dbt`)
 
+## Day 9 — 15/12/2026 (walkthrough day — no new code)
+- Ran the whole pipeline myself, bottom to top, on fresh data
+- Step 1 extract: 900 new jobs → 9 files in a new folder `date=2026-12-15` (7 Dec folder untouched)
+- Step 2 load: rebuilt `raw.reed_jobs` from all 18 files → 1,800 rows
+- Step 3 dbt build: PASS=13 (1 seed + 2 views + 8 tests + 2 tables); no dbt changes needed for new data
+- Step 4 query: fresh answers from `pay_by_role`
+- Data Engineer Mid: 42 → 57 jobs, median £61,250 → £67,500; other roles barely moved
+- Most 15 Dec jobs were the same live jobs as 7 Dec → dedupe counted them once
+- New to investigate: 6 Data Analyst "Trainee" jobs all at exactly £40,000 → possibly course ads with new wording
+- Folder roles: `src` = pipeline code (moves data), `transform` = dbt (shapes data), `scripts` = helper tools for me, `data` = data (created by extract.py), `docs` = plan + log
+- Who created what: uv made the skeleton (src, pyproject, .venv); dbt makes `logs` and `target` itself
+- Idempotent = running once or many times gives the same result (load rebuilds → always 1,800, never duplicates)
+- Date folders come from `save_raw()`: folder name built from today's date, `mkdir(parents=True, exist_ok=True)` creates it
+- Seed = small hand-kept CSV that dbt loads as a table (like a lookup table)
+- Plan to own the code: teach back one file per session; make small changes myself; write first from the AI phase
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
