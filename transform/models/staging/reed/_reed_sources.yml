@@ -6,3 +6,5 @@ sources:
     tables:
       - name: reed_jobs
         description: One row per job per API response, loaded by load.py.
+      - name: reed_job_details
+        description: One row per job details API response, loaded by load.py.
