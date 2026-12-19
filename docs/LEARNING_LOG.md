@@ -118,6 +118,32 @@
 - New raw folder sits beside the search folder; nothing replaced
 - Next: load details into DuckDB (`raw.reed_job_details`), strip HTML in staging, match skills against full text
 
+## Day 11 — 19/12/2026 (full descriptions → much better skills)
+- Added `load_details(conn)` to `load.py`: one `load` command now fills BOTH raw tables
+- `raw.reed_jobs` = 1,800 rows (search results, snippets, duplicates possible)
+- `raw.reed_job_details` = 924 rows (one per job, unique by design, full description)
+- `job_id` is the key that links the two tables
+- Reed sends JSON; inside it the description field is HTML text (`<p>`, `<strong>`)
+- Passing the open connection into a function (`load_details(conn)`) reuses it, no second connection
+- Added `reed_job_details` to `_reed_sources.yml` so dbt knows the new raw table
+- New staging model `stg_reed__job_details.sql`: salary_type, contract_type, full/part time, clean description
+- Stripped HTML tags with `regexp_replace(text, '<[^>]+>', ' ', 'g')` — `'g'` = replace ALL matches
+- Collapsed extra spaces with `'\s+'` → `' '` and `trim`
+- Found leftover HTML codes (`&#43;` in "12+ months") → measured them with `regexp_extract_all` + `unnest` + `count`
+- Only 3 codes existed: `&#43;` (+) 782, `&quot;` (") 204, `&gt;` (>) 5 → fixed with nested `replace`
+- Re-ran the same query → empty result = proof the fix worked (measure → fix → re-measure)
+- Updated `int_reed__job_skills.sql`: `left join` to details + `coalesce(full description, snippet)`
+- `coalesce` = first non-null value; `left join` + `coalesce` = "enrich if available, fall back if not"
+- Result: SQL 13 → 178 jobs, Python 10 → 212, Azure 14 → 126, Power BI 4 → 72, Databricks 7 → 50
+- Same SQL, same seed — only better input data
+- Market insight: Azure (126) is about 2× AWS (66); Databricks (50) is well ahead of Snowflake (11) → Azure + Databricks is the right path
+- Regex bug: `\bstatistic\b` matched 0 (ads say statistics/statistical) → changed to `\bstatistic` → 36 jobs
+- Same fix for `\bdata modelling\b` → `\bdata model` (catches modeling, models) → 49 → 64
+- Rule: `\b` at the start = word must begin here (keep); `\b` at the end = word must stop here (drop it to allow -s, -al, -ing)
+- A too-strict pattern returns 0 silently, with no error → always question odd results
+- Power Pivot = 0 matches (believable: rare in ads)
+- Next: skills mart (skills × pay), then Part B (AI extraction)
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
