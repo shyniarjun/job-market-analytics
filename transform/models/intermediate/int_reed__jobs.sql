@@ -38,7 +38,7 @@ with_seniority as (
 
         regexp_matches(
             description_snippet,
-            'traineeship|no experience needed|full training provided|guaranteed job|self-funded|fees apply|no prior experience|career program',
+            'traineeship|no experience needed|full training provided|guaranteed job|self-funded|fees apply|no prior experience|career program| new career in| career changers',
             'i'
         ) as is_training_scheme
 
