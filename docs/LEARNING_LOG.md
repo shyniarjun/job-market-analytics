@@ -144,6 +144,28 @@
 - Power Pivot = 0 matches (believable: rare in ads)
 - Next: skills mart (skills × pay), then Part B (AI extraction)
 
+## Day 12 — 20/12/2026 (skills mart + catching new course ads)
+- Built third mart `skills_pay.sql`: one row per skill → jobs, % of jobs, jobs with salary, median salary
+- `cross join` with a 1-row table (`total`) attaches one number (total jobs) to every row → used for the percentage
+- Inside `group by`, a single repeated value still needs an aggregate → `max(total.total_jobs)`
+- `count(column)` counts only non-null values → jobs WITH a salary
+- Reused the `salary_mid` formula from `pay_by_role` (same pattern)
+- First result looked wrong: AWS £32,500 and Git £37,500 (paid less than Excel) → suspicious
+- Cause: 38 ITOL Recruit course ads from the 15 Dec data were NOT flagged (new wording)
+- Found the wording by reading their snippets: "Are you looking to benefit from a new career in…", "career changers"
+- Two fix options: A = add phrases to the regex (catches new providers too); B = seed list of known training providers (catches any wording from them)
+- Chose A: added `new career in|career changers` to `is_training_scheme`
+- Checked for false positives: flagged employers = ITOL (430), IT Career Switch (109), Qualify Nation Recruitment (2) → Qualify Nation is a real "Traineeship, no experience needed" course → correct
+- Phrases caught a course provider I'd never heard of → an employer list alone would have missed it
+- After fix: AWS £32.5k → £71.5k, Git £37.5k → £60k, Python £60k → £70.75k, Azure £60k → £72.5k
+- 38 fake ads distorted 4 skills → data quality must come before answers
+- Clean answer — demand: Python 45%, SQL 45%, Azure 25%; Azure 94 jobs vs AWS 34 (about 3×)
+- Clean answer — pay: ML £85k, Databricks £84k, GenAI £83k, dbt £75k, Azure £73k; Power BI £46k, Excel £42k
+- Interview story: Power BI/Excel (~£45k) → Azure, Databricks, dbt (£73–84k) = the analyst-to-engineer pay jump, shown by my own pipeline
+- Caveat: a skill's median also reflects which roles ask for it (ML pays well partly because Data Scientists use it) → split by role later
+- Claude runs on my PC in the desktop app: it can read project files and run read-only checks, but can't see VS Code or my terminal
+- Next: Part B — AI (LLM) skill extraction, then compare with keywords
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
