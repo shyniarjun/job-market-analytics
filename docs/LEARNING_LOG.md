@@ -166,6 +166,29 @@
 - Claude runs on my PC in the desktop app: it can read project files and run read-only checks, but can't see VS Code or my terminal
 - Next: Part B — AI (LLM) skill extraction, then compare with keywords
 
+## Day 13 — 21/12/2026 (Part B starts: first AI calls)
+- Fixed a stray comma after a CTE in `stg_reed__job_details.sql` (a comma after `)` means "another CTE is coming")
+- Kept `docs/PROJECT_STORY.md` private by adding it to `.gitignore` (the name shows on GitHub, the contents don't)
+- Chose the Claude API with **Claude Haiku 5.5** (small and fast; about $0.20 for all 924 jobs vs about $8–10 with Opus 5.5)
+- claude.ai (chat subscription) and the Claude API are SEPARATE: the API uses the Claude Console (platform.claude.com) with its own credits
+- Bought $5 of credits (enough for a long time; credits expire after 1 year)
+- Created an API key ("Somewhere else" option) → `ANTHROPIC_API_KEY` in `.env`, blank line in `.env.example`
+- A key suits us because the code will later run on GitHub Actions (key goes in GitHub's secret store); the "CI pipeline" option (no stored secrets) is a possible Phase 5 upgrade
+- `uv add anthropic` → installed the Claude Python library (anthropic 2.24.0)
+- `anthropic.Anthropic()` finds `ANTHROPIC_API_KEY` by itself → no key in the code
+- First test (`scripts/test_claude.py`): one description → Claude listed skills as free text
+- Tokens = what you pay for (1 token ≈ ¾ of a word); output tokens include Claude's thinking
+- Cost check: about $0.00024 per job → about $0.22 for 924 jobs
+- `effort: "low"` = don't overthink simple tasks → faster and cheaper
+- DuckDB 2.x removed `fetchone()` → use `.fetchall()[0]` (the error message itself said so: always read the last line of an error)
+- Free text is bad for tables ("PowerBI" vs "Power BI") → used **structured outputs**
+- Structured outputs: a Pydantic class (`class JobSkills(BaseModel): skills: list[str]`) is the "form"; `client.messages.parse(..., output_format=JobSkills)` makes Claude fill it in and checks it; `response.parsed_output.skills` is a real Python list
+- Prompt asked for short, common names and no soft skills
+- Test job 56212211 turned out to be a FDM Group "Returners Programme" ad (career break + training) → AI testing exposed a data-quality gap
+- Measured: only 4 such ads, all FDM Group; FDM pays a salary (train-and-place), unlike ITOL (self-funded courses)
+- Proposed decision: leave FDM as real jobs (too small to matter); knowing when a problem is too small to fix is a skill too
+- Next: test Claude on 3 different real jobs, then build the pipeline for all jobs
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
