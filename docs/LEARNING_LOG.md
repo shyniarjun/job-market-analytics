@@ -189,11 +189,37 @@
 - Proposed decision: leave FDM as real jobs (too small to matter); knowing when a problem is too small to fix is a skill too
 - Next: test Claude on 3 different real jobs, then build the pipeline for all jobs
 
+## Day 14 — 22/12/2026 (Claude reads every real job)
+- Why Claude, when keywords already work? Keywords can only find the 22 skills on my list; Claude finds skills I never thought of (BigQuery, Looker, R, Knowledge Graphs)
+- Business question is still "which skills are in demand, and what do they pay?" — Claude widens the answer, it doesn't change the question
+- SQL and Claude do different jobs: SQL removes course ads (a few repeated phrases), Claude lists skills (endless variety)
+- Rule: use SQL where it works (free, fast, same answer every time); use AI only where SQL can't do the job
+- Tested the prompt on 3 jobs (one per role, picked with `qualify row_number()`) before paying for all of them
+- Prompt version 1 was too loose: listed Procurement, Project management, CIPD
+- Prompt version 2 was too strict: lost Statistics and Dashboards from a Data Scientist ad that really asked for statistics
+- Prompt version 3 says what I want AND what I don't want, with examples → good on all 3 jobs
+- Prompt lesson: name the category, give examples in brackets, avoid "etc"
+- Same trade-off as regex: too loose catches rubbish, too strict misses real matches
+- Claude's answers vary slightly between runs (capitals, order, an extra item) → save each answer once and tidy names later in dbt
+- `scripts/test_claude.py` = practice file, replaced often; `src/.../extract_skills.py` = the permanent pipeline step
+- Built `extract_skills.py` with the same shape as `extract_details.py`: skip what's done, call the API, save one JSON per job
+- Skipped course ads before calling Claude: 383 real jobs instead of 924 → less cost
+- Trial of 10 jobs first (`MAX_AI_JOBS_PER_RUN = 10`), then raised to 1000
+- Checked the extremes: 0 skills (a Product Manager ad) and 27 skills (an Infrastructure Engineer ad) → both reasonable
+- Result: 383 of 383 jobs read, 3,943 skills, 1,299 different names (1,170 ignoring capitals), 17 jobs with none
+- Second run: 0 jobs left to read → incremental works
+- Left FDM Group's 4 returner ads in as real jobs (paid roles, too few to matter)
+- Parked: any title containing "analyst" becomes Data Analyst (e.g. People Systems Analyst) → check the effect on Data Analyst pay
+- Impact analysis: a change affects everything after it and nothing before it
+- SQL and Python are the languages; they always need somewhere to run (my laptop now, a cloud platform in a company)
+- Next: load Claude's skills into DuckDB, tidy the names in dbt, compare with keywords
+
 ## Commands cheat sheet (run everything from the project root)
 | Task | Command |
 |---|---|
 | Fetch jobs | `uv run python -m job_market_analytics.extract` |
 | Fetch full job details (incremental) | `uv run python -m job_market_analytics.extract_details` |
+| Claude lists skills (incremental, run after dbt build) | `uv run python -m job_market_analytics.extract_skills` |
 | Load to DuckDB | `uv run python -m job_market_analytics.load` |
 | Build + test dbt | `uv run python scripts/run_dbt.py build` |
 | Run a query | `uv run python scripts/query.py scripts/scratch.sql` |
