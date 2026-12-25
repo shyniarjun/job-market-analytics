@@ -17,7 +17,12 @@ Machine Learning,Technique,\b(machine learning|ml)\b
 Statistics,Technique,\bstatistic
 ETL,Technique,\b(etl|elt)\b
 Data Modelling,Technique,\bdata model
-LLM / GenAI,Technique,\b(llm|genai|generative ai)\b
 Power Pivot,BI tool,\bpower ?pivot\b
 DAX,BI tool,\bdax\b
 SSIS,Tool,\bssis\b
+LLM / GenAI,Technique,\b(llms?|large language models?|genai|gen ai|generative ai)\b
+Microsoft Fabric,Platform,\b(microsoft|ms) fabric\b
+CI/CD,Technique,\bci ?/ ?cd\b
+RAG,Technique,\b(rag|retrieval.augmented)\b
+AI Agents,Technique,\b(ai agents?|agentic)\b
+MLOps,Technique,\bmlops\b

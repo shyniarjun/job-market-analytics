@@ -8,3 +8,5 @@ sources:
         description: One row per job per API response, loaded by load.py.
       - name: reed_job_details
         description: One row per job details API response, loaded by load.py.
+      - name: ai_job_skills
+        description: One row per job with the skill list Claude found, loaded by load.py.
